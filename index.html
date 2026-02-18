@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Soil Science Grade 8 - Post-Teaching Reflection</title>
+    <style>
+        /* BASE STYLES & FONTS */
+        :root {
+            --primary: #5D4037; /* Deep Soil Brown */
+            --secondary: #388E3C; /* Plant Green */
+            --accent: #1976D2; /* Water Blue */
+            --paper: #fdfbf7; /* Off-white paper */
+            --text: #212121;
+            --error: #D32F2F;
+            --success: #388E3C;
+        }
+
+        body {
+            font-family: 'Times New Roman', Times, serif;
+            background-color: #e0e0e0;
+            margin: 0;
+            padding: 0;
+            color: var(--text);
+            height: 100vh;
+            overflow: hidden; /* Prevent scrolling on main body */
+        }
+
+        /* LAYOUT UTILITIES */
+        .app-container {
+            display: flex;
+            height: 100vh;
+            width: 100vw;
+            max-width: 1600px;
+            margin: 0 auto;
+            background: white;
+            box-shadow: 0 0 20px rgba(0,0,0,0.2);
+        }
+
+        .screen {
+            display: none; /* Hidden by default */
+            width: 100%;
+            height: 100%;
+            flex-direction: column;
+            overflow-y: auto;
+            padding: 40px;
+            box-sizing: border-box;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        /* WELCOME SCREEN */
+        #welcome-screen {
+            background: linear-gradient(135deg, var(--primary), #3e2723);
+            color: white;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        #welcome-screen h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .input-group {
+            margin: 15px 0;
+            text-align: left;
+            width: 300px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 1.1rem;
+            color: #d7ccc8;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 10px;
+            font-family: 'Times New Roman', serif;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 4px;
+        }
+
+        .btn-start {
+            margin-top: 20px;
+            padding: 12px 30px;
+            font-size: 1.2rem;
+            background: var(--secondary);
+            color: white;
+            border: 2px solid white;
+            cursor: pointer;
+            font-family: 'Times New Roman', serif;
+            transition: transform 0.2s;
+        }
+
+        .btn-start:hover {
+            transform: scale(1.05);
+            background: #2E7D32;
+        }
+
+        /* EXAM INTERFACE */
+        #exam-screen {
+            flex-direction: row;
+            padding: 0;
+        }
+
+        /* Left Panel: Question */
+        .question-panel {
+            flex: 3;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            background-color: var(--paper);
+            border-right: 5px solid var(--primary);
+            position: relative;
+        }
+
+        /* Right Panel: Reference Data */
+        .reference-panel {
+            flex: 2;
+            padding: 20px;
+            background-color: #f5f5f5;
+            overflow-y: auto;
+            border-left: 1px solid #ccc;
+        }
+
+        .reference-panel h3 {
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 5px;
+            margin-top: 0;
+            color: var(--primary);
+        }
+
+        /* TIMERS */
+        .timer-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            padding: 10px;
+            background: #eee;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+
+        .timer-warning {
+            color: var(--error);
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        /* QUESTION STYLING */
+        .question-card {
+            background: white;
+            border: 1px solid #ddd;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+            flex-grow: 1;
+        }
+
+        .q-number {
+            color: var(--secondary);
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .q-text {
+            font-size: 1.4rem;
+            line-height: 1.5;
+            margin-bottom: 25px;
+        }
+
+        /* OPTIONS */
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+
+        .option-label {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 1.1rem;
+        }
+
+        .option-label:hover {
+            background-color: #f1f8e9;
+            border-color: var(--secondary);
+        }
+
+        .option-label input {
+            margin-right: 15px;
+            transform: scale(1.5);
+        }
+
+        .short-answer-input {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.2rem;
+            font-family: 'Times New Roman', serif;
+            border: 2px solid var(--primary);
+            border-radius: 4px;
+        }
+
+        /* NAVIGATION */
+        .nav-bar {
+            margin-top: auto;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .btn-next {
+            background: var(--primary);
+            color: white;
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-family: 'Times New Roman', serif;
+        }
+
+        .btn-next:hover {
+            background: #4e342e;
+        }
+
+        /* REFERENCE VISUALS (CSS ONLY) */
+        .chart-container {
+            margin: 20px 0;
+            text-align: center;
+        }
+        
+        /* CSS Pie Chart */
+        .pie-chart {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: conic-gradient(
+                #D7CCC8 0% 45%, /* Inorganic */
+                #A5D6A7 45% 70%, /* Air */
+                #64B5F6 70% 95%, /* Water */
+                #7E57C2 95% 100% /* Humus */
+            );
+            margin: 0 auto;
+            border: 2px solid #333;
+        }
+        .legend { font-size: 0.9rem; margin-top: 10px; text-align: left;}
+        .legend-item { display: flex; align-items: center; margin: 4px 0; }
+        .color-box { width: 15px; height: 15px; margin-right: 10px; border: 1px solid #333; }
+
+        /* Tables */
+        .ref-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+        }
+        .ref-table th, .ref-table td {
+            border: 1px solid #999;
+            padding: 5px;
+            text-align: left;
+        }
+        .ref-table th { background: #eee; }
+
+        /* RESULTS SCREEN */
+        #results-screen {
+            background: var(--paper);
+        }
+
+        .report-header {
+            text-align: center;
+            border-bottom: 4px double var(--primary);
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+
+        .score-box {
+            background: white;
+            border: 3px solid var(--primary);
+            padding: 20px;
+            text-align: center;
+            width: 200px;
+            margin: 0 auto 30px auto;
+        }
+
+        .score-large {
+            font-size: 3rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .analysis-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        .feedback-section h3 {
+            background: var(--primary);
+            color: white;
+            padding: 10px;
+            margin-top: 0;
+        }
+
+        .strength-list { color: var(--success); }
+        .weakness-list { color: var(--error); }
+
+        .btn-download {
+            display: block;
+            width: 200px;
+            margin: 30px auto;
+            padding: 15px;
+            background: #1976D2;
+            color: white;
+            text-align: center;
+            text-decoration: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- SCREEN 1: WELCOME -->
+        <div id="welcome-screen" class="screen active">
+            <h1>Soil Science Grade 8</h1>
+            <h2>Post-Teaching Reflection Exam</h2>
+            <div style="background: rgba(255,255,255,0.1); padding: 30px; border-radius: 10px; margin-top: 20px;">
+                <div class="input-group">
+                    <label>Student Name</label>
+                    <input type="text" id="studentName" placeholder="Enter Full Name">
+                </div>
+                <div class="input-group">
+                    <label>Student ID</label>
+                    <input type="text" id="studentID" placeholder="Enter ID Number">
+                </div>
+                <div style="text-align: left; font-size: 1rem; margin-top: 20px;">
+                    <p><strong>Instructions:</strong></p>
+                    <ul>
+                        <li>Total Time: <strong>25 Minutes</strong>.</li>
+                        <li>Total Questions: <strong>35</strong> (25 MCQ, 10 Short Answer).</li>
+                        <li>Each question has a specific time limit. You cannot go back.</li>
+                        <li>Reference charts are available on the right side.</li>
+                    </ul>
+                </div>
+                <button class="btn-start" onclick="startExam()">Start Examination</button>
+            </div>
+        </div>
+
+        <!-- SCREEN 2: EXAM -->
+        <div id="exam-screen" class="screen">
+            <!-- Left: Question -->
+            <div class="question-panel">
+                <div class="timer-header">
+                    <span id="global-timer">Total Time: 25:00</span>
+                    <span id="question-timer" style="color: var(--secondary)">Question Time: 00:40</span>
+                </div>
+                
+                <div id="question-container" class="question-card">
+                    <!-- Question Injected Here -->
+                </div>
+
+                <div class="nav-bar">
+                    <button class="btn-next" onclick="nextQuestion()">Next Question &rarr;</button>
+                </div>
+            </div>
+
+            <!-- Right: Reference -->
+            <div class="reference-panel">
+                <h3>Reference Data</h3>
+                
+                <h4>Standard Soil Composition</h4>
+                <div class="chart-container">
+                    <div class="pie-chart"></div>
+                    <div class="legend">
+                        <div class="legend-item"><div class="color-box" style="background:#D7CCC8"></div>Inorganic (45%)</div>
+                        <div class="legend-item"><div class="color-box" style="background:#64B5F6"></div>Water (25%)</div>
+                        <div class="legend-item"><div class="color-box" style="background:#A5D6A7"></div>Air (25%)</div>
+                        <div class="legend-item"><div class="color-box" style="background:#7E57C2"></div>Humus (5%)</div>
+                    </div>
+                </div>
+
+                <h4>Moisture Ranges (g/g)</h4>
+                <div style="border:1px solid #ccc; padding:10px; background:white; font-size: 0.8rem;">
+                    <div><strong>Peat:</strong> > 0.50 (High)</div>
+                    <div style="background:#e3f2fd; width: 100%; height:10px; margin:2px 0;"></div>
+                    <div><strong>Typical:</strong> 0.05 - 0.50</div>
+                    <div style="background:#bbdefb; width: 60%; height:10px; margin:2px 0;"></div>
+                    <div><strong>Desert:</strong> < 0.05</div>
+                    <div style="background:#90caf9; width: 10%; height:10px; margin:2px 0;"></div>
+                </div>
+
+                <h4>Structure Types</h4>
+                <table class="ref-table">
+                    <tr><th>Type</th><th>Shape</th><th>Location</th></tr>
+                    <tr><td>Granular</td><td>Spherical crumbs</td><td>A (Topsoil)</td></tr>
+                    <tr><td>Platy</td><td>Flat plates</td><td>Compacted</td></tr>
+                    <tr><td>Blocky</td><td>Cube-like</td><td>B (Clay)</td></tr>
+                    <tr><td>Columnar</td><td>Rounded tops</td><td>B (Salt)</td></tr>
+                </table>
+
+                <h4>Horizons</h4>
+                <table class="ref-table">
+                    <tr><th>O</th><td>Organic litter</td></tr>
+                    <tr><th>A</th><td>Topsoil (Humus)</td></tr>
+                    <tr><th>E</th><td>Leached (Light)</td></tr>
+                    <tr><th>B</th><td>Subsoil (Accumulation)</td></tr>
+                    <tr><th>C</th><td>Parent Material</td></tr>
+                    <tr><th>R</th><td>Bedrock</td></tr>
+                </table>
+
+                <h4>pH Scale</h4>
+                <div style="background: linear-gradient(to right, red, yellow, green, blue, purple); height: 10px; width: 100%; border-radius: 5px;"></div>
+                <div style="display:flex; justify-content:space-between; font-size:0.8rem;">
+                    <span>Acidic (&lt;7)</span><span>Neutral (7)</span><span>Alkaline (&gt;7)</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- SCREEN 3: RESULTS -->
+        <div id="results-screen" class="screen">
+            <!-- Content injected via JS -->
+        </div>
+    </div>
+
+<script>
+    // --- DATA & CONFIGURATION ---
+
+    const questions = [
+        // MCQs (40 seconds limit)
+        { id: 1, type: 'mcq', time: 40, text: "Soil is best described as…", options: ["pure rock fragments with no living influence", "a dynamic mixture essential for life, formed over long time", "only organic waste from dead organisms", "the same thing as bedrock"], correct: 1, explanation: "Soil is a dynamic mixture of minerals, organic matter, air, and water." },
+        { id: 2, type: 'mcq', time: 40, text: "Which list correctly includes the four main components of soil?", options: ["humus, bedrock, salt, sunlight", "sand, silt, clay, fertilizer", "inorganic matter, organic matter, water, air", "water, nitrogen gas, insects, roots"], correct: 2, explanation: "The 4 components are Inorganic, Organic, Water, and Air." },
+        { id: 3, type: 'mcq', time: 40, text: "A student says, 'Humus is useless because plants only need minerals.' Which is the best correction?", options: ["Humus reduces fertility by removing nutrients", "Humus improves fertility and structure and supplies nutrients", "Humus is bedrock and makes soil harder", "Humus only changes soil color, not plant growth"], correct: 1, explanation: "Humus acts as a sponge for nutrients and improves structure." },
+        { id: 4, type: 'mcq', time: 40, text: "In the standard soil composition, the largest component by volume is…", options: ["organic matter", "water", "air", "inorganic matter"], correct: 3, explanation: "Inorganic matter makes up roughly 45%." },
+        { id: 5, type: 'mcq', time: 40, text: "If the reference pie chart shows water = 25%, the air slice should be…", options: ["smaller than water", "larger than water", "equal to water", "equal to organic matter"], correct: 2, explanation: "Ideal soil has roughly equal parts Air (25%) and Water (25%)." },
+        { id: 6, type: 'mcq', time: 40, text: "The C horizon is most closely linked to which soil-forming factor?", options: ["climate", "parent material", "organisms", "topography"], correct: 1, explanation: "C Horizon is weathered parent material." },
+        { id: 7, type: 'mcq', time: 40, text: "Which factor mainly explains why soil forms faster in hot, rainy regions than in cold, dry regions?", options: ["time", "climate", "topography", "parent material"], correct: 1, explanation: "Heat and moisture (Climate) accelerate chemical weathering." },
+        { id: 8, type: 'mcq', time: 40, text: "“Peds” are…", options: ["soil organisms that fix nitrogen", "small clumps/aggregates formed by soil particles", "pieces of bedrock in the R horizon", "water droplets trapped in pore spaces"], correct: 1, explanation: "Peds are natural aggregates of soil particles." },
+        { id: 9, type: 'mcq', time: 40, text: "Two samples are collected: one from a steep slope and one from a flat valley. The valley soil is thicker and darker. What factor best explains this?", options: ["topography", "organisms", "parent material", "pH"], correct: 0, explanation: "Topography determines erosion (slope) vs deposition (valley)." },
+        { id: 10, type: 'mcq', time: 40, text: "A gardener says: “My soil is hard like layers of plates, and water runs off quickly.” Which soil structure is most likely present?", options: ["granular", "platy", "blocky", "prismatic"], correct: 1, explanation: "Platy structure restricts vertical water movement." },
+        { id: 11, type: 'mcq', time: 40, text: "A soil pit shows cube-shaped blocks around 30 mm across in the subsoil. What structure is it?", options: ["blocky", "granular", "platy", "columnar"], correct: 0, explanation: "Blocky structure (10-50mm) is typical in B horizons." },
+        { id: 12, type: 'mcq', time: 40, text: "In a high-salt region, vertical columns with rounded tops are observed. That structure is…", options: ["prismatic", "columnar", "blocky", "granular"], correct: 1, explanation: "Rounded tops (biscuit-like) indicate Columnar structure due to salt." },
+        { id: 13, type: 'mcq', time: 40, text: "Which horizon is usually darkest and richest in humus and living organisms?", options: ["A horizon", "E horizon", "C horizon", "R horizon"], correct: 0, explanation: "A Horizon (Topsoil) contains the most organic matter." },
+        { id: 14, type: 'mcq', time: 40, text: "A pale, light-colored layer appears under the topsoil because minerals were washed out. Which horizon is that?", options: ["O", "A", "E", "B"], correct: 2, explanation: "E stands for Eluviated (leached) layer." },
+        { id: 15, type: 'mcq', time: 40, text: "A soil test shows pH = 5.5. The soil is classified as…", options: ["acidic", "neutral", "alkaline", "saline"], correct: 0, explanation: "pH below 7 is acidic." },
+        { id: 16, type: 'mcq', time: 40, text: "A farmer has soil with pH = 8.2 and wants to lower the pH. Which action best matches the lesson?", options: ["add lime/limestone powder", "add sulfur or iron sulfate", "remove all organic matter", "compact the soil to reduce pores"], correct: 1, explanation: "Sulfur lowers pH (makes it more acidic); Lime raises pH." },
+        { id: 17, type: 'mcq', time: 40, text: "A soil moisture reading is 0.60 g/g. This soil is most likely…", options: ["desert soil", "typical mineral soil", "peat soil", "bedrock"], correct: 2, explanation: "> 0.50 g/g indicates high organic holding capacity, like Peat." },
+        { id: 18, type: 'mcq', time: 40, text: "A student says: “Plowing helps plants because it adds nitrogen.” What is the best scientific correction?", options: ["Plowing kills organisms, so plants grow faster", "Plowing loosens soil, improving air circulation and root growth", "Plowing makes soil more acidic automatically", "Plowing turns sand into clay"], correct: 1, explanation: "Plowing creates macropores for air and roots." },
+        { id: 19, type: 'mcq', time: 40, text: "A garden has very sandy soil. Plants wilt quickly after watering. Which improvement best targets the problem?", options: ["add clay/silt and organic matter to increase water-holding capacity", "remove organic matter to reduce pores", "increase compaction to prevent drainage", "stop watering so roots grow deeper"], correct: 0, explanation: "OM acts as a sponge; finer particles hold water." },
+        { id: 20, type: 'mcq', time: 40, text: "Which option is the best example of soil’s role in ecosystem regulation (not products or habitat)?", options: ["providing clay for pottery", "being home to worms and bacteria", "absorbing rainwater and reducing flooding", "supplying minerals for dyes and medicine"], correct: 2, explanation: "Water regulation is a key ecosystem service." },
+        { id: 21, type: 'mcq', time: 40, text: "A student claims: “If we remove soil from a watershed, water quality stays the same.” Which response best uses lesson evidence?", options: ["Correct—soil never affects water", "Incorrect—soil helps purify water and maintain groundwater quality", "Correct—only bedrock filters water", "Incorrect—soil only affects air, not water"], correct: 1, explanation: "Soil acts as a natural filter for water." },
+        { id: 22, type: 'mcq', time: 40, text: "You dig down and reach solid, unweathered rock. Which horizon is that?", options: ["C", "B", "R", "O"], correct: 2, explanation: "R stands for Rock (Bedrock)." },
+        { id: 23, type: 'mcq', time: 40, text: "A farmer rotates beans (a legume) with corn. The best expected soil benefit is…", options: ["legumes add nitrogen to the soil", "legumes remove nitrogen from soil", "crop rotation always makes soil more alkaline", "rotation converts bedrock into humus"], correct: 0, explanation: "Legumes fix atmospheric nitrogen." },
+        { id: 24, type: 'mcq', time: 40, text: "“How can plants be grown without soil?” The best answer is…", options: ["terracing", "hydroponics", "compaction", "leaching"], correct: 1, explanation: "Hydroponics is growing plants in nutrient solutions." },
+        { id: 25, type: 'mcq', time: 40, text: "A school garden has compacted soil and pH that is too high (alkaline). Which plan best addresses BOTH problems?", options: ["add lime + stop plowing", "plow the soil + add sulfur/iron sulfate or organic fertilizers", "compact more + add limestone powder", "remove topsoil + add only sand"], correct: 1, explanation: "Plowing fixes compaction; Sulfur/Organic fertilizers lower pH." },
+        
+        // Short Answers (50 seconds limit)
+        { id: 26, type: 'short', time: 50, text: "Percentage of inorganic matter in standard soil composition (%):", correct: ["45", "45%"], explanation: "Standard composition is 45% inorganic." },
+        { id: 27, type: 'short', time: 50, text: "Percentage of organic matter (humus) in standard soil composition (%):", correct: ["5", "5%"], explanation: "Standard composition is 5% organic." },
+        { id: 28, type: 'short', time: 50, text: "Typical soil moisture range (g/g). Format: 'number to number'", correct: ["0.05 to 0.50", "0.05-0.50", "0.05 - 0.50"], explanation: "Refer to chart: 0.05 to 0.50." },
+        { id: 29, type: 'short', time: 50, text: "Desert soil moisture is (write symbol < or > and number):", correct: ["< 0.05", "<0.05"], explanation: "Desert soil is very dry, below 0.05 g/g." },
+        { id: 30, type: 'short', time: 50, text: "Peat soil moisture is (write symbol < or > and number):", correct: ["> 0.50", "> 0.5", ">0.50", ">0.5"], explanation: "Peat holds significant water, above 0.50 g/g." },
+        { id: 31, type: 'short', time: 50, text: "Horizon letter for Topsoil:", correct: ["a", "a horizon"], explanation: "A is Topsoil." },
+        { id: 32, type: 'short', time: 50, text: "Horizon letter for Leached (light color) layer:", correct: ["e", "e horizon"], explanation: "E is the Eluviated zone." },
+        { id: 33, type: 'short', time: 50, text: "Horizon letter for Parent Rock (weathered rocks):", correct: ["c", "c horizon"], explanation: "C is Parent Material." },
+        { id: 34, type: 'short', time: 50, text: "Soil structure with spherical particles (1–10 mm):", correct: ["granular"], explanation: "Granular structure looks like cookie crumbs." },
+        { id: 35, type: 'short', time: 50, text: "Factor of soil formation most related to runoff/erosion vs deposition:", correct: ["topography", "relief"], explanation: "Topography (slope) controls water movement." }
+    ];
+
+    // STATE
+    let currentState = {
+        questionIndex: 0,
+        answers: {}, // Stores student answers
+        totalTimeLeft: 25 * 60, // 25 minutes in seconds
+        questionTimeLeft: 0,
+        timerInterval: null,
+        studentName: "",
+        studentID: ""
+    };
+
+    // --- LOGIC ---
+
+    function startExam() {
+        const name = document.getElementById('studentName').value;
+        const id = document.getElementById('studentID').value;
+
+        if(!name || !id) {
+            alert("Please enter both Name and Student ID.");
+            return;
+        }
+
+        currentState.studentName = name;
+        currentState.studentID = id;
+
+        document.getElementById('welcome-screen').classList.remove('active');
+        document.getElementById('exam-screen').classList.add('active');
+
+        // Start Global Timer
+        currentState.timerInterval = setInterval(gameLoop, 1000);
+        
+        // Load First Question
+        loadQuestion(0);
+    }
+
+    function loadQuestion(index) {
+        if(index >= questions.length) {
+            finishExam();
+            return;
+        }
+
+        currentState.questionIndex = index;
+        currentState.questionTimeLeft = questions[index].time;
+        
+        const q = questions[index];
+        const container = document.getElementById('question-container');
+        
+        let html = `<span class="q-number">Question ${index + 1} of ${questions.length}</span>`;
+        html += `<div class="q-text">${q.text}</div>`;
+
+        if(q.type === 'mcq') {
+            html += `<div class="options-grid">`;
+            q.options.forEach((opt, i) => {
+                html += `
+                    <label class="option-label">
+                        <input type="radio" name="answer" value="${i}">
+                        ${String.fromCharCode(65+i)}) ${opt}
+                    </label>
+                `;
+            });
+            html += `</div>`;
+        } else {
+            html += `<input type="text" id="shortAnswer" class="short-answer-input" placeholder="Type your answer here..." autocomplete="off">`;
+        }
+
+        container.innerHTML = html;
+        updateTimerDisplay();
+    }
+
+    function gameLoop() {
+        // Decrement Global Time
+        currentState.totalTimeLeft--;
+        if(currentState.totalTimeLeft <= 0) {
+            finishExam();
+            return;
+        }
+
+        // Decrement Question Time
+        currentState.questionTimeLeft--;
+        if(currentState.questionTimeLeft <= 0) {
+            saveAnswer();
+            nextQuestion();
+            return;
+        }
+
+        updateTimerDisplay();
+    }
+
+    function updateTimerDisplay() {
+        // Format Global
+        const m = Math.floor(currentState.totalTimeLeft / 60);
+        const s = currentState.totalTimeLeft % 60;
+        document.getElementById('global-timer').textContent = `Total Time: ${m}:${s < 10 ? '0'+s : s}`;
+
+        // Format Question
+        const qm = Math.floor(currentState.questionTimeLeft / 60);
+        const qs = currentState.questionTimeLeft % 60;
+        const qEl = document.getElementById('question-timer');
+        qEl.textContent = `Question Time: ${qm}:${qs < 10 ? '0'+qs : qs}`;
+        
+        if(currentState.questionTimeLeft < 10) {
+            qEl.classList.add('timer-warning');
+        } else {
+            qEl.classList.remove('timer-warning');
+        }
+    }
+
+    function saveAnswer() {
+        const q = questions[currentState.questionIndex];
+        let val = null;
+
+        if(q.type === 'mcq') {
+            const selected = document.querySelector('input[name="answer"]:checked');
+            if(selected) val = parseInt(selected.value);
+        } else {
+            const input = document.getElementById('shortAnswer');
+            if(input) val = input.value.trim();
+        }
+
+        currentState.answers[currentState.questionIndex] = val;
+    }
+
+    function nextQuestion() {
+        saveAnswer(); // Save before moving
+        loadQuestion(currentState.questionIndex + 1);
+    }
+
+    function finishExam() {
+        clearInterval(currentState.timerInterval);
+        document.getElementById('exam-screen').classList.remove('active');
+        document.getElementById('results-screen').classList.add('active');
+        generateReport();
+    }
+
+    // --- GRADING & REPORTING ---
+
+    function generateReport() {
+        let score = 0;
+        let detailedHtml = `<table class="ref-table" style="width:100%; margin-top:20px;">
+            <tr><th>Q#</th><th>Your Answer</th><th>Correct Answer</th><th>Result</th><th>Explanation</th></tr>`;
+        
+        // Categories for Analysis
+        let categories = {
+            "Composition & Basics": { total: 0, correct: 0 },
+            "Formation Factors": { total: 0, correct: 0 },
+            "Soil Horizons": { total: 0, correct: 0 },
+            "Properties (pH, Moisture)": { total: 0, correct: 0 },
+            "Structure": { total: 0, correct: 0 },
+            "Uses & Management": { total: 0, correct: 0 }
+        };
+
+        // Categorize Questions (Mapping)
+        const catMap = {
+            1:"Composition & Basics", 2:"Composition & Basics", 4:"Composition & Basics", 5:"Composition & Basics", 26:"Composition & Basics", 27:"Composition & Basics",
+            6:"Formation Factors", 7:"Formation Factors", 9:"Formation Factors", 35:"Formation Factors", 22:"Formation Factors",
+            13:"Soil Horizons", 14:"Soil Horizons", 31:"Soil Horizons", 32:"Soil Horizons", 33:"Soil Horizons",
+            15:"Properties (pH, Moisture)", 16:"Properties (pH, Moisture)", 17:"Properties (pH, Moisture)", 28:"Properties (pH, Moisture)", 29:"Properties (pH, Moisture)", 30:"Properties (pH, Moisture)", 19: "Properties (pH, Moisture)",
+            8:"Structure", 10:"Structure", 11:"Structure", 12:"Structure", 34:"Structure",
+            3:"Uses & Management", 18:"Uses & Management", 20:"Uses & Management", 21:"Uses & Management", 23:"Uses & Management", 24:"Uses & Management", 25:"Uses & Management"
+        };
+
+        questions.forEach((q, index) => {
+            const studentAns = currentState.answers[index];
+            let isCorrect = false;
+            let displayCorrect = "";
+            let displayStudent = studentAns === null || studentAns === undefined ? "(No Answer)" : studentAns;
+
+            const category = catMap[q.id] || "General";
+            categories[category].total++;
+
+            if(q.type === 'mcq') {
+                isCorrect = (studentAns === q.correct);
+                displayCorrect = q.options[q.correct];
+                if(studentAns !== null && studentAns !== undefined) {
+                    displayStudent = q.options[studentAns];
+                }
+            } else {
+                // Short Answer Fuzzy Logic
+                displayCorrect = q.correct[0];
+                if(studentAns) {
+                    const cleanStudent = studentAns.toLowerCase().replace(/\s+/g, '');
+                    isCorrect = q.correct.some(ans => ans.toLowerCase().replace(/\s+/g, '') === cleanStudent);
+                }
+            }
+
+            if(isCorrect) {
+                score++;
+                categories[category].correct++;
+            }
+
+            detailedHtml += `
+                <tr style="background-color: ${isCorrect ? '#e8f5e9' : '#ffebee'}">
+                    <td>${index + 1}</td>
+                    <td>${displayStudent}</td>
+                    <td>${displayCorrect}</td>
+                    <td>${isCorrect ? '✅' : '❌'}</td>
+                    <td>${q.explanation}</td>
+                </tr>
+            `;
+        });
+
+        detailedHtml += `</table>`;
+
+        // Calculate Feedback
+        let strengths = [];
+        let weaknesses = [];
+        
+        for (const [name, data] of Object.entries(categories)) {
+            if(data.total > 0) {
+                const pct = (data.correct / data.total) * 100;
+                if(pct >= 70) strengths.push(`${name} (${Math.round(pct)}%)`);
+                else if(pct < 50) weaknesses.push(`${name} (${Math.round(pct)}%)`);
+            }
+        }
+
+        const date = new Date().toLocaleDateString();
+
+        const reportContent = `
+            <div class="report-header">
+                <h1>Official Grading Report</h1>
+                <h2>${currentState.studentName} (${currentState.studentID})</h2>
+                <p>Date: ${date}</p>
+            </div>
+            
+            <div class="score-box">
+                <div>FINAL SCORE</div>
+                <div class="score-large">${score} / ${questions.length}</div>
+                <div>${Math.round((score/questions.length)*100)}%</div>
+            </div>
+
+            <div class="analysis-grid">
+                <div class="feedback-section">
+                    <h3>Strengths</h3>
+                    <ul class="strength-list">
+                        ${strengths.length ? strengths.map(s => `<li>${s}</li>`).join('') : '<li>No specific strengths identified. Keep studying!</li>'}
+                    </ul>
+                </div>
+                <div class="feedback-section">
+                    <h3>Areas for Improvement</h3>
+                    <ul class="weakness-list">
+                        ${weaknesses.length ? weaknesses.map(w => `<li>${w}</li>`).join('') : '<li>Excellent performance across all areas!</li>'}
+                    </ul>
+                </div>
+            </div>
+
+            <h3>Detailed Answer Key</h3>
+            ${detailedHtml}
+        `;
+
+        document.getElementById('results-screen').innerHTML = reportContent + `<a id="dl-btn" class="btn-download" onclick="downloadReport()">Download Official Report (.doc)</a>`;
+    }
+
+    function downloadReport() {
+        const content = `
+            <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+            <head><meta charset='utf-8'><title>Grading Report</title>
+            <style>body{font-family:'Times New Roman',serif;} table{border-collapse:collapse;width:100%;} td,th{border:1px solid #000;padding:5px;}</style>
+            </head><body>
+            ${document.getElementById('results-screen').innerHTML.replace(/<a.*downloadReport.*<\/a>/, '')}
+            </body></html>
+        `;
+
+        const blob = new Blob(['\ufeff', content], {
+            type: 'application/msword'
+        });
+        
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `Soil_Science_Report_${currentState.studentID}.doc`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+
+</script>
+
+</body>
+</html>
